@@ -1,6 +1,20 @@
 # DataSystems-2026
 The "How to Build Data Systems" course running at ITU autumn 2026.
 
+### Log format
+
+File and console logs contain seven CSV fields. The timestamp, session ID, and
+thread ID carry labels in their existing positions:
+
+```text
+timestamp=2026-11-30 19:09:56.561,sessionId=<session UUID>,1,threadId=3,DEBUG,GreedyJoinOrder,event=JOIN_CANDIDATE ... estRows=10000000
+```
+
+When loading these logs, use `STRING` for `timestamp`, `sessionId`, and `threadId`,
+and `LONG` for `statementNumber`. Session joins must match the full labeled value
+(for example, `sessionId=<session UUID>`). Older unlabeled logs remain readable
+with this schema, but their session values do not include the prefix.
+
 ### Join planning
 
 Join order is optimized by default. To force joins in the order listed in `FROM`,

@@ -4,14 +4,15 @@
     <!-- One live log file; full files rotate away as engine-1.log, engine-2.log, ... -->
     <RollingFile name="CsvLog" fileName="logs/engine.log"
                  filePattern="logs/engine-%i.log">
-      <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss.SSS},%X{sessionId},%X{statementNumber},%tid,%level,%logger{1},%m%n"/>
+      <!-- Label context in its existing CSV fields; labeled thread IDs load as STRING. -->
+      <PatternLayout pattern="timestamp=%d{yyyy-MM-dd HH:mm:ss.SSS},sessionId=%X{sessionId},%X{statementNumber},threadId=%tid,%level,%logger{1},%m%n"/>
       <SizeBasedTriggeringPolicy size="10 MB"/>
       <DefaultRolloverStrategy max="1000"/>
     </RollingFile>
     <!-- Console copy for debugging; stderr keeps stdout clean for program output -->
     <Console name="Console" target="SYSTEM_ERR">
         <!-- We decided to print the same format as the CSV log in the console -->
-      <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss.SSS},%X{sessionId},%X{statementNumber},%tid,%level,%logger{1},%m%n"/>
+      <PatternLayout pattern="timestamp=%d{yyyy-MM-dd HH:mm:ss.SSS},sessionId=%X{sessionId},%X{statementNumber},threadId=%tid,%level,%logger{1},%m%n"/>
         <!-- <PatternLayout pattern="%d{HH:mm:ss.SSS} %level %logger{1} - %m%n"/> -->
     </Console>
   </Appenders>

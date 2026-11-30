@@ -1,5 +1,6 @@
 package dk.itu.boomdb;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -108,9 +109,10 @@ final class GreedyJoinOrder {
 
     private static void logCandidate(int step, String joined, String added, Edge edge,
             double leftRows, double rightRows, double estimate) {
+        // Expand scientific notation without rounding away fractional row estimates.
         LOGGER.debug("event=JOIN_CANDIDATE step={} joined={} added={} predicate={}={} leftRows={} rightRows={} estRows={}",
                 step, clean(joined), clean(added), clean(edge.predicate().leftColumn()),
-                clean(edge.predicate().rightColumn()), leftRows, rightRows, estimate);
+                clean(edge.predicate().rightColumn()), leftRows, rightRows, BigDecimal.valueOf(estimate).toPlainString());
     }
 
     private static String clean(String value) {
