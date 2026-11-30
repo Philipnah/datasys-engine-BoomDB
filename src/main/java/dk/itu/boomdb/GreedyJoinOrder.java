@@ -35,8 +35,8 @@ final class GreedyJoinOrder {
                 throw new IllegalArgumentException("join predicate must connect two FROM tables");
             }
             edges.add(new Edge(predicate, a, b,
-                    CardinalityEstimator.effectiveNdv(tables.get(a), left.columnIndex()),
-                    CardinalityEstimator.effectiveNdv(tables.get(b), right.columnIndex())));
+                    CardinalityEstimator.estimateNdv(tables.get(a), left.columnIndex()),
+                    CardinalityEstimator.estimateNdv(tables.get(b), right.columnIndex())));
         }
         validateTree(names.size(), edges);
         if (names.size() == 1) return new Order(names, List.of());

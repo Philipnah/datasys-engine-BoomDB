@@ -114,8 +114,8 @@ public final class Planner {
             TableCatalog leftTable = tables.get(statement.tableNames().indexOf(buildColumn.tableName()));
             TableCatalog rightTable = tables.get(statement.tableNames().indexOf(probeColumn.tableName()));
             double estimate = order == null ? CardinalityEstimator.joinRows(joined.estimatedRows(), next.estimatedRows(),
-                    CardinalityEstimator.effectiveNdv(leftTable, buildColumn.columnIndex()),
-                    CardinalityEstimator.effectiveNdv(rightTable, probeColumn.columnIndex()))
+                    CardinalityEstimator.estimateNdv(leftTable, buildColumn.columnIndex()),
+                    CardinalityEstimator.estimateNdv(rightTable, probeColumn.columnIndex()))
                     : order.steps().get(index - 1).estimatedRows();
             boolean swap = mode == JoinMode.OPTIMIZED && next.estimatedRows() < joined.estimatedRows();
             Input build = swap ? next : joined;
@@ -204,7 +204,7 @@ public final class Planner {
         for (Predicate filter : filters) {
             int column = resolver.resolve(filter.columnName()).columnIndex();
             estimate = CardinalityEstimator.filterRows(estimate, filter.comparison(),
-                    CardinalityEstimator.effectiveNdv(table, column));
+                    CardinalityEstimator.estimateNdv(table, column));
         }
         return new Input(pipeline, List.of(table), estimate);
     }
