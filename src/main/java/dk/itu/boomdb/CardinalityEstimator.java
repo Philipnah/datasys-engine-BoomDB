@@ -33,7 +33,7 @@ final class CardinalityEstimator {
      * Otherwise, falls back to the largest partition row count across the pinned table.
      * This fallback is a heuristic and need not be a lower bound on the true table NDV.
      */
-    static long effectiveNdv(TableCatalog table, int columnIndex) {
+    static long estimateNdv(TableCatalog table, int columnIndex) {
         List<Long> counts = new ArrayList<>();
         for (PartitionMetadata partition : table.partitions()) {
             if (partition.rowCount() == 0) {

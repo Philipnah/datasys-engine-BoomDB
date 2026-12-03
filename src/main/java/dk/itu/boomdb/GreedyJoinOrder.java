@@ -1,5 +1,6 @@
 package dk.itu.boomdb;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -35,8 +36,8 @@ final class GreedyJoinOrder {
                 throw new IllegalArgumentException("join predicate must connect two FROM tables");
             }
             edges.add(new Edge(predicate, a, b,
-                    CardinalityEstimator.effectiveNdv(tables.get(a), left.columnIndex()),
-                    CardinalityEstimator.effectiveNdv(tables.get(b), right.columnIndex())));
+                    CardinalityEstimator.estimateNdv(tables.get(a), left.columnIndex()),
+                    CardinalityEstimator.estimateNdv(tables.get(b), right.columnIndex())));
         }
         validateTree(names.size(), edges);
         if (names.size() == 1) return new Order(names, List.of());
@@ -108,9 +109,10 @@ final class GreedyJoinOrder {
 
     private static void logCandidate(int step, String joined, String added, Edge edge,
             double leftRows, double rightRows, double estimate) {
+        // Expand scientific notation without rounding away fractional row estimates.
         LOGGER.debug("event=JOIN_CANDIDATE step={} joined={} added={} predicate={}={} leftRows={} rightRows={} estRows={}",
                 step, clean(joined), clean(added), clean(edge.predicate().leftColumn()),
-                clean(edge.predicate().rightColumn()), leftRows, rightRows, estimate);
+                clean(edge.predicate().rightColumn()), leftRows, rightRows, BigDecimal.valueOf(estimate).toPlainString());
     }
 
     private static String clean(String value) {

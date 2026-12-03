@@ -25,6 +25,7 @@ class PartitionNdvTest {
         String prefix = "creating statistics for table=" + table + " ";
         List<String> records = Files.readAllLines(Path.of("logs/engine.log")).stream()
                 .filter(line -> line.contains(prefix))
+                // Compare the statistics payload independently of the labeled CSV context fields.
                 .map(line -> line.substring(line.indexOf(prefix) + prefix.length()))
                 .toList();
         assertEquals(List.of(

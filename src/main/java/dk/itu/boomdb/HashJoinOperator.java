@@ -1,5 +1,6 @@
 package dk.itu.boomdb;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -120,9 +121,10 @@ public final class HashJoinOperator implements Operator {
             matches = Collections.emptyIterator();
             probeRow = null;
             exhausted = true;
+            // Use the same plain decimal estimate as the planner's candidate log.
             LOGGER.debug("join={} tables={} buildTables={} probeTables={} estRows={} rowsBuild={} rowsProbe={} rowsOut={} completed={}",
                     joinNumber, tableList(tables), tableList(buildTables), tableList(probeTables),
-                    estimatedRows, rowsBuild, rowsProbe, rowsOut, completed);
+                    BigDecimal.valueOf(estimatedRows).toPlainString(), rowsBuild, rowsProbe, rowsOut, completed);
         }
     }
 

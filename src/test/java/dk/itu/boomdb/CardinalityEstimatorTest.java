@@ -26,33 +26,33 @@ class CardinalityEstimatorTest {
     }
 
     @Test
-    void effectiveNdvUsesMaximumPartitionStatistic() {
+    void estimateNdvUsesMaximumPartitionStatistic() {
         TableCatalog table = new TableCatalog("t", List.of(new ColumnSpec("id", ColumnType.LONG)), 0,
                 List.of(partition(40, 12L), partition(60, 20L)));
-        assertEquals(20, CardinalityEstimator.effectiveNdv(table, 0));
-        assertEquals(0, CardinalityEstimator.effectiveNdv(new TableCatalog("t", table.columns(), 0, List.of()), 0));
+        assertEquals(20, CardinalityEstimator.estimateNdv(table, 0));
+        assertEquals(0, CardinalityEstimator.estimateNdv(new TableCatalog("t", table.columns(), 0, List.of()), 0));
     }
 
     @Test
-    void effectiveNdvFallsBackToMaximumRowsWhenAllStatisticsAreMissing() {
+    void estimateNdvFallsBackToMaximumRowsWhenAllStatisticsAreMissing() {
         TableCatalog table = new TableCatalog("t", List.of(new ColumnSpec("id", ColumnType.LONG)), 0,
                 List.of(partition(15, null), partition(20, null)));
-        assertEquals(20, CardinalityEstimator.effectiveNdv(table, 0));
+        assertEquals(20, CardinalityEstimator.estimateNdv(table, 0));
         assertEquals(35, CardinalityEstimator.baseRows(table.partitions()));
     }
 
     @Test
-    void effectiveNdvFallbackIncludesPartitionsWithKnownStatistics() {
+    void estimateNdvFallbackIncludesPartitionsWithKnownStatistics() {
         TableCatalog table = new TableCatalog("t", List.of(new ColumnSpec("id", ColumnType.LONG)), 0,
                 List.of(partition(20, 3L), partition(15, null)));
-        assertEquals(20, CardinalityEstimator.effectiveNdv(table, 0));
+        assertEquals(20, CardinalityEstimator.estimateNdv(table, 0));
     }
 
     @Test
-    void effectiveNdvIgnoresEmptyPartitionsWithoutStatistics() {
+    void estimateNdvIgnoresEmptyPartitionsWithoutStatistics() {
         TableCatalog table = new TableCatalog("t", List.of(new ColumnSpec("id", ColumnType.LONG)), 0,
                 List.of(partition(0, null), partition(20, 3L)));
-        assertEquals(3, CardinalityEstimator.effectiveNdv(table, 0));
+        assertEquals(3, CardinalityEstimator.estimateNdv(table, 0));
     }
 
     private static PartitionMetadata partition(int rows, Long ndv) {

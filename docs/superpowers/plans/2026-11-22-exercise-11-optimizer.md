@@ -132,12 +132,12 @@ Production files below are under `src/main/java/dk/itu/boomdb/`; tests are under
 ```java
 long tableNdv(List<Long> partitionNdvs)
 long baseRows(List<PartitionMetadata> survivingPartitions)
-long effectiveNdv(TableCatalog table, int columnIndex)
+long estimateNdv(TableCatalog table, int columnIndex)
 double filterRows(double inputRows, Comparison comparison, long ndv)
 double joinRows(double leftRows, double rightRows, long leftNdv, long rightNdv)
 ```
 
-`tableNdv` consumes required NDVs; `effectiveNdv` merges the pinned table statistics. `baseRows` sums with long arithmetic and explicit overflow detection. Other functions follow Task 1's numeric policy.
+`tableNdv` consumes required NDVs; `estimateNdv` merges the pinned table statistics. `baseRows` sums with long arithmetic and explicit overflow detection. Other functions follow Task 1's numeric policy.
 
 - [x] Add failing assertions: max merge `[2,5,3] -> 5`, empty merge `-> 0`, surviving rows `[40,60] -> 100`, equality `(120, ndv=12) -> 10`, range `120 -> 40`, join `(100,40,20,10) -> 200`, and chained filters `120 / 12 / 3 -> 10/3` within tolerance.
 - [x] Add cases for a fully pruned table, zero-row joins, nonzero estimates below one, negative/non-finite inputs, and a large product that would overflow long arithmetic. Assert `joinRows(Double.MAX_VALUE, 2, 1, 1)` saturates at `Double.MAX_VALUE`. Every valid result is finite. A nonempty denominator of zero is guarded rather than divided by zero.

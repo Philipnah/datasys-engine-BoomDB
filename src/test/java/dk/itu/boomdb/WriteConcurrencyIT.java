@@ -76,7 +76,7 @@ class WriteConcurrencyIT {
         List<Long> writerIds = logs.stream()
                 .filter(line -> line.contains(",StorageEngine,statement=COPY ")
                         || line.contains(",StorageEngine,statement=DELETE "))
-                .map(line -> Long.parseLong(line.split(",", -1)[3])).sorted().toList();
+                .map(line -> Long.parseLong(line.split(",", -1)[3].substring("threadId=".length()))).sorted().toList();
         assertEquals(List.of(Thread.currentThread().threadId(), workerId).stream().sorted().toList(), writerIds);
         assertRows(storage, 3, winner.equals("COPY") ? "1 2 4" : "2");
         assertRows(new StorageEngine(directory.resolve("db")), 3, winner.equals("COPY") ? "1 2 4" : "2");
@@ -139,7 +139,7 @@ class WriteConcurrencyIT {
         assertEquals(sql ? "Executor" : "StorageEngine", error[5]);
         assertEquals(sql ? "1" : "0", error[2]);
         assertTrue(error[6].contains("conflict table=t base=4 current=5"));
-        assertFalse(error[3].equals(String.valueOf(Thread.currentThread().threadId())));
+        assertFalse(error[3].equals("threadId=" + Thread.currentThread().threadId()));
         assertTrue(events(logs, "WRITE_CONFLICT").stream()
                 .allMatch(line -> line.split(",", -1)[3].equals(error[3])));
         assertRows(storage, 5, "5 6");
@@ -192,16 +192,17 @@ class WriteConcurrencyIT {
         for (String record : records) {
             String[] fields = record.split(",", -1);
             assertEquals(7, fields.length);
-            assertEquals(session, fields[1]);
+            assertEquals("sessionId=" + session, fields[1]);
             assertEquals(sql ? "1" : "0", fields[2]);
-            assertEquals(workerId, Long.parseLong(fields[3]));
+            assertEquals("threadId=" + workerId, fields[3]);
         }
         // Use the actual course schema, so empty numeric context cannot hide behind CSV shape checks.
+        // The requested labels make threadId a STRING; statementNumber remains numeric.
         Path logSnapshot = directory.resolve("worker-log.csv");
         Files.write(logSnapshot, records);
         List<Object[]> ingested = new Executor(storage).execute("""
                 CREATE TABLE captured_logs (timestamp STRING, sessionId STRING, statementNumber LONG,
-                    threadId LONG, logLevel STRING, className STRING, logMessage STRING);
+                    threadId STRING, logLevel STRING, className STRING, logMessage STRING);
                 COPY captured_logs FROM '%s'; SELECT * FROM captured_logs;
                 """.formatted(logSnapshot));
         assertEquals(records.size(), ingested.size());
@@ -324,7 +325,7 @@ class WriteConcurrencyIT {
         assertTrue(retries.getFirst().contains("snapshotVersion=3 attempt=2"));
         for (String event : List.of(conflicts.getFirst(), retries.getFirst())) {
             assertEquals(7, event.split(",", -1).length);
-            assertEquals(session, event.split(",", -1)[1]);
+            assertEquals("sessionId=" + session, event.split(",", -1)[1]);
             assertEquals(sql ? "2" : "7", event.split(",", -1)[2]);
         }
         assertFalse(logs.stream().anyMatch(line -> line.contains(",ERROR,")));
